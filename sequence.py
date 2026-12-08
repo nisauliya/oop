@@ -5,9 +5,11 @@ class Sequence:
     def __init__(self, seq: str, seq_id: str = ""): # <seq: str>: an input type hint seq that expects only str arg. seq_id gives a default empty str in case none given
         self.seq = seq.upper()
         self.seq_id = seq_id
-        #VALIDATION GOES HERE?
-        '''the sequence can contain \n or other invalid characters.
-        decide what to do with them later'''
+        self._validate_seq()
+
+    def _validate_seq(self):
+        if self.seq == "" or any(character not in self.VALID_LETTERS for character in self.seq):
+            raise ValueError(f"{self.seq_id} contains (an) invalid character(s). Only {list(self.VALID_LETTERS)} are allowed. No spaces or newlines are allowed either.")
 
     def __len__(self) -> int:   #indicates an output type hint to be an int
         return len(self.seq)
@@ -25,8 +27,6 @@ class NucleicAcidSequence(Sequence):
         return type(self)(revcom_seq, f"{self.seq_id}_rc")  #returning another NucleicAcidSequence obj
    
     def gc_content(self) -> float:
-        if len(self) == 0:
-            return 0.0
         gc_count = self.seq.count("G") + self.seq.count("C")
         return gc_count / len(self)
     
@@ -69,7 +69,7 @@ class DNASequence(NucleicAcidSequence):
         rna_seq = self.seq.replace("T", "U")
         return RNASequence(rna_seq, f"{self.seq_id}_rna")
 
-class SequenceCollection():
+class SequenceCollection(): #process raw FASTA file and return sequences that can be processed through the above classes
     #methods:
         #reads a FASTA file containing one or multiple sequences and put the sequence(s) into a collection
         #writes back into a new FASTA
@@ -78,11 +78,11 @@ class SequenceCollection():
         #summaries, comparing all sequences in the FASTA input file
     pass
 
-'''#----------------------------#----------------------------#----------------------------
+#----------------------------#----------------------------#----------------------------
 #TESTING
-my_seq = DNASequence("ACGATGGGGTCCGACTATAAAC", "seq_1")
-print(my_seq.seq_id)
+my_seq = DNASequence("ACGATGGGGTCCGACTATAAC", "seq_1")
+print(my_seq.seq)
 print(my_seq.gc_content())
 print(my_seq.reverse_complement().seq)
 print(my_seq.transcribe().seq)
-print(my_seq.transcribe().translate().seq)'''
+print(my_seq.transcribe().translate().seq)
