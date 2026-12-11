@@ -200,7 +200,7 @@ class SequenceCollection:
                 filtered_seq.append(seq)
             elif gc_min and gc_max and gc <= gc_max and gc_min <= gc:
                 filtered_seq.append(seq)
-        return filtered_seq
+        return type(self)(filtered_seq, f"{self.collection_id}_filtered")
 
     def filter_length(self, len_min: int=None, len_max=None):
         '''filters the collection based on len.
@@ -217,7 +217,7 @@ class SequenceCollection:
                 filtered_seq.append(seq)
             elif len_min and len_max and length <= len_max and len_min <= length:
                 filtered_seq.append(seq)
-        return filtered_seq
+        return type(self)(filtered_seq, f"{self.collection_id}_filtered")
     
     def get_sequence(self, seq_id: str):
         '''returns the sequence object for a specific seq_id'''
